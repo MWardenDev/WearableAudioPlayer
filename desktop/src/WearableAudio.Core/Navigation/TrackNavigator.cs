@@ -1,5 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
-
 namespace WearableAudio.Core.Navigation;
 
 public sealed class TrackNavigator
@@ -33,17 +31,22 @@ public sealed class TrackNavigator
 
     public NavigationResult Next()
     {
-        if (_trackIds.Count == 0)
-        {
-            return NavigationResult.NoTracks;
-        }
+        if (_trackIds.Count == 0) return NavigationResult.NoTracks;
 
-        if (_trackIds.Count == 1)
-        {
-            return NavigationResult.Unchanged;
-        }
+        if (_trackIds.Count == 1) return NavigationResult.Unchanged;
 
         _currentIndex = (_currentIndex + 1) % _trackIds.Count;
+
+        return NavigationResult.Changed;
+    }
+
+    public NavigationResult Previous()
+    {
+        if (_trackIds.Count == 0) return NavigationResult.NoTracks;
+
+        if (_trackIds.Count == 1) return NavigationResult.Unchanged;
+
+        _currentIndex = (_currentIndex - 1 + _trackIds.Count) % _trackIds.Count;
 
         return NavigationResult.Changed;
     }

@@ -122,4 +122,65 @@ public class TrackNavigatorTests
         Assert.Equal(NavigationResult.Unchanged, result);
         Assert.Equal("track-001", navigator.SelectedTrackId);
     }
+
+    [Fact]
+    public void Previous_WithMultipleTracks_MovesToPriorTrack()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-001", "track-042", "track-087"]);
+
+        navigator.Next();
+        navigator.Next();
+
+        // Act
+        var result = navigator.Previous();
+
+        // Assert
+        Assert.Equal(NavigationResult.Changed, result);
+        Assert.Equal("track-042", navigator.SelectedTrackId);
+    }
+
+    [Fact]
+    public void Previous_AtStartOfPlaylist_WrapsToLastTrack()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-001", "track-042", "track-087"]);
+
+        // Act
+        var result = navigator.Previous();
+
+        // Assert
+        Assert.Equal(NavigationResult.Changed, result);
+        Assert.Equal("track-087", navigator.SelectedTrackId);
+    }
+
+    [Fact]
+    public void Previous_WithEmptyPlaylist_ReturnsNoTracks()
+    {
+        // Arrange
+        var navigator = new TrackNavigator([]);
+
+        // Act
+        var result = navigator.Previous();
+
+        // Assert
+        Assert.Equal(NavigationResult.NoTracks, result);
+        Assert.Null(navigator.SelectedTrackId);
+    }
+
+    [Fact]
+    public void Previous_WithSingleTrack_ReturnsUnchanged()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(["track-001"]);
+
+        // Act
+        var result = navigator.Previous();
+
+        // Assert
+        Assert.Equal(NavigationResult.Unchanged, result);
+        Assert.Equal("track-001", navigator.SelectedTrackId);
+    }
 }
