@@ -5,6 +5,9 @@ public sealed class TrackNavigator
     private readonly IReadOnlyList<string> _trackIds;
     private int _currentIndex = 0;
 
+    private readonly HashSet<string> _playedTrackIds =
+        new(StringComparer.Ordinal);
+
     public TrackNavigator(IEnumerable<string> trackIds)
     {
         ArgumentNullException.ThrowIfNull(trackIds);
@@ -29,6 +32,12 @@ public sealed class TrackNavigator
     public string? SelectedTrackId =>
         _trackIds.Count > 0 ? _trackIds[_currentIndex] : null;
 
+    public int PlayedTrackCount => _playedTrackIds.Count;
+
+    public bool IsCycleComplete =>
+        _trackIds.Count > 0 &&
+        _playedTrackIds.Count == _trackIds.Count;
+
     public NavigationResult Next()
     {
         if (_trackIds.Count == 0) return NavigationResult.NoTracks;
@@ -49,5 +58,18 @@ public sealed class TrackNavigator
         _currentIndex = (_currentIndex - 1 + _trackIds.Count) % _trackIds.Count;
 
         return NavigationResult.Changed;
+    }
+
+    public void MarkCurrentTrackPlayed()
+    {
+        if (SelectedTrackId is { } trackId)
+        {
+            _playedTrackIds.Add(trackId);
+        }
+    }
+
+    public bool HasPlayed(string trackId)
+    {
+        return _playedTrackIds.Contains(trackId);
     }
 }

@@ -183,4 +183,92 @@ public class TrackNavigatorTests
         Assert.Equal(NavigationResult.Unchanged, result);
         Assert.Equal("track-001", navigator.SelectedTrackId);
     }
+
+    [Fact]
+    public void MarkCurrentTrackPlayed_RecordsOnlySelectedTrack()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-001", "track-042", "track-087"]);
+
+        navigator.Next();
+        navigator.Next();
+
+        // Act
+        navigator.MarkCurrentTrackPlayed();
+
+        // Assert
+        Assert.False(navigator.HasPlayed("track-001"));
+        Assert.False(navigator.HasPlayed("track-042"));
+        Assert.True(navigator.HasPlayed("track-087"));
+    }
+
+    [Fact]
+    public void MarkCurrentTrackPlayed_CalledTwice_CountsTrackOnce()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-001", "track-042", "track-087"]);
+
+        // Act
+        navigator.MarkCurrentTrackPlayed();
+        navigator.MarkCurrentTrackPlayed();
+
+        // Assert
+        Assert.True(navigator.HasPlayed("track-001"));
+        Assert.False(navigator.HasPlayed("track-042"));
+        Assert.Equal(1, navigator.PlayedTrackCount);
+    }
+
+    [Fact]
+    public void IsCycleComplete_OnlyTrueAfterAllTracksPlayed()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-001", "track-042", "track-087"]);
+
+        // Act & Assert
+        Assert.False(navigator.IsCycleComplete);
+
+        navigator.MarkCurrentTrackPlayed();
+        Assert.False(navigator.IsCycleComplete);
+
+        navigator.Next();
+        navigator.MarkCurrentTrackPlayed();
+        Assert.False(navigator.IsCycleComplete);
+
+        navigator.Next();
+        navigator.MarkCurrentTrackPlayed();
+        Assert.True(navigator.IsCycleComplete);
+    }
+
+    [Fact]
+    public void IsCycleComplete_EmptyPlaylist_ReturnsFalse()
+    {
+        // Arrange
+        var navigator = new TrackNavigator([]);
+
+        // Act & Assert
+        Assert.False(navigator.IsCycleComplete);
+    }
+
+    [Fact]
+    public void IsCycleComplete_ReplayingTrack_RemainsComplete()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-001", "track-042"]);
+
+        navigator.MarkCurrentTrackPlayed();
+        navigator.Next();
+        navigator.MarkCurrentTrackPlayed();
+
+        // Act
+        navigator.Previous();
+        navigator.MarkCurrentTrackPlayed();
+
+        // Assert
+        Assert.True(navigator.IsCycleComplete);
+        Assert.Equal(2, navigator.PlayedTrackCount);
+    }
 }
