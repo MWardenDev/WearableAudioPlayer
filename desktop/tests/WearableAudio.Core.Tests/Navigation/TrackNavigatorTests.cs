@@ -271,4 +271,107 @@ public class TrackNavigatorTests
         Assert.True(navigator.IsCycleComplete);
         Assert.Equal(2, navigator.PlayedTrackCount);
     }
+
+    [Fact]
+    public void Constructor_WithInvalidShuffleMode_ThrowsArgumentOutOfRangeException()
+    {
+        // Arrange
+        var trackIds = new[] { "track-001", "track-042" };
+        var invalidMode = (ShuffleMode)999;
+
+        // Act
+        Action act = () => new TrackNavigator(
+            trackIds,
+            invalidMode);
+
+        // Assert
+        Assert.Throws<ArgumentOutOfRangeException>(act);
+    }
+
+    [Fact]
+    public void Constructor_WithShuffleOnce_PreservesAllTracks()
+    {
+        // Arrange
+        string[] trackIds =
+        [
+            "track-001",
+            "track-042",
+            "track-087",
+            "track-113"
+        ];
+
+        // Act
+        var navigator = new TrackNavigator(
+            trackIds,
+            ShuffleMode.Once,
+            new Random(42));
+
+        // Assert
+        var visited = new List<string>();
+
+        for (var i = 0; i < trackIds.Length; i++)
+        {
+            visited.Add(navigator.SelectedTrackId!);
+            navigator.Next();
+        }
+
+        Assert.Equal(
+            trackIds.OrderBy(id => id),
+            visited.OrderBy(id => id));
+    }
+
+    [Fact]
+    public void Constructor_WithShuffleOnce_UsesShuffledOrder()
+    {
+        // Arrange
+        string[] trackIds =
+        [
+            "track-001",
+            "track-042",
+            "track-087",
+            "track-113"
+        ];
+
+        const int seed = 42;
+
+        var expectedOrder = trackIds.ToList();
+        Shuffle.Apply(expectedOrder, new Random(seed));
+
+        // Act
+        var navigator = new TrackNavigator(
+            trackIds,
+            ShuffleMode.Once,
+            new Random(seed));
+
+        // Assert
+        foreach (var expectedTrackId in expectedOrder)
+        {
+            Assert.Equal(expectedTrackId, navigator.SelectedTrackId);
+            navigator.Next();
+        }
+    }
+
+    [Fact]
+    public void Constructor_WithShuffleOff_PreservesOriginalOrder()
+    {
+        // Arrange
+        string[] trackIds =
+        [
+            "track-001",
+        "track-042",
+        "track-087"
+        ];
+
+        var navigator = new TrackNavigator(
+            trackIds,
+            ShuffleMode.Off,
+            new Random(42));
+
+        // Act & Assert
+        foreach (var expectedTrackId in trackIds)
+        {
+            Assert.Equal(expectedTrackId, navigator.SelectedTrackId);
+            navigator.Next();
+        }
+    }
 }
