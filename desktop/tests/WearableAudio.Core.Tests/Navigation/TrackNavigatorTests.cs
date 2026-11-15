@@ -374,4 +374,78 @@ public class TrackNavigatorTests
             navigator.Next();
         }
     }
+
+    [Fact]
+    public void IsReshuffleEligible_RequiresMoreThanHalfPlayed()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-001", "track-002", "track-003", "track-004"],
+            ShuffleMode.EveryCycle);
+
+        // Assert: Nothing has played
+        Assert.False(navigator.IsReshuffleEligible);
+
+        // Act: Play the first track
+        navigator.MarkCurrentTrackPlayed();
+        Assert.False(navigator.IsReshuffleEligible);
+
+        // Act: Play the second track (50%)
+        navigator.Next();
+        navigator.MarkCurrentTrackPlayed();
+        Assert.False(navigator.IsReshuffleEligible);
+
+        // Act: Play the third track (75%)
+        navigator.Next();
+        navigator.MarkCurrentTrackPlayed();
+        Assert.True(navigator.IsReshuffleEligible);
+    }
+
+    [Theory]
+    [InlineData(0, 0, ShuffleMode.EveryCycle, false)]
+    [InlineData(1, 0, ShuffleMode.EveryCycle, false)]
+    [InlineData(1, 1, ShuffleMode.EveryCycle, true)]
+    [InlineData(5, 2, ShuffleMode.EveryCycle, false)]
+    [InlineData(5, 3, ShuffleMode.EveryCycle, true)]
+    [InlineData(5, 5, ShuffleMode.Off, false)]
+    [InlineData(5, 5, ShuffleMode.Once, false)]
+    public void IsReshuffleEligible_HandlesBoundaries(
+    int trackCount,
+    int playedCount,
+    ShuffleMode mode,
+    bool expected)
+    {
+        // Arrange
+        var trackIds = Enumerable.Range(1, trackCount)
+            .Select(i => $"track-{i:D3}")
+            .ToArray();
+
+        var navigator = new TrackNavigator(trackIds, mode);
+
+        // Act
+        for (var i = 0; i < playedCount; i++)
+        {
+            navigator.MarkCurrentTrackPlayed();
+            navigator.Next();
+        }
+
+        // Assert
+        Assert.Equal(expected, navigator.IsReshuffleEligible);
+    }
+
+    [Fact]
+    public void AdvanceAfterPlayback_BeforeEnd_AdvancesNormally()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-001", "track-002", "track-003"],
+            ShuffleMode.Off);
+
+        // Act
+        var result = navigator.AdvanceAfterPlayback();
+
+        // Assert
+        Assert.Equal(NavigationResult.Changed, result);
+        Assert.Equal("track-002", navigator.SelectedTrackId);
+    }
 }

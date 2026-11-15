@@ -1,5 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
-
 namespace WearableAudio.Core.Navigation;
 
 public sealed class TrackNavigator
@@ -27,6 +25,11 @@ public sealed class TrackNavigator
     public bool IsCycleComplete =>
         _trackIds.Count > 0 &&
         _playedTrackIds.Count == _trackIds.Count;
+
+    public bool IsReshuffleEligible =>
+        _shuffleMode == ShuffleMode.EveryCycle &&
+        _trackIds.Count > 0 &&
+        (long)_playedTrackIds.Count * 2 > _trackIds.Count;
 
     public TrackNavigator(
         IEnumerable<string> trackIds,
@@ -82,6 +85,11 @@ public sealed class TrackNavigator
         _currentIndex = (_currentIndex + 1) % _navigationOrder.Count;
 
         return NavigationResult.Changed;
+    }
+
+    public NavigationResult AdvanceAfterPlayback()
+    {
+        return Next();
     }
 
     public NavigationResult Previous()
