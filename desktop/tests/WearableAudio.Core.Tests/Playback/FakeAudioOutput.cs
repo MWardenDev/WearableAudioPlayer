@@ -13,6 +13,8 @@ internal sealed class FakeAudioOutput : IAudioOutput
 
     public int ResumeCallCount { get; private set; }
 
+    public int StopCallCount { get; private set; }
+
     public void Play(string trackId)
     {
         LastPlayedTrackId = trackId;
@@ -24,7 +26,10 @@ internal sealed class FakeAudioOutput : IAudioOutput
         PauseCallCount++;
     }
 
-    public void Stop() { }
+    public void Stop()
+    {
+        StopCallCount++;
+    }
 
     public void Resume()
     {

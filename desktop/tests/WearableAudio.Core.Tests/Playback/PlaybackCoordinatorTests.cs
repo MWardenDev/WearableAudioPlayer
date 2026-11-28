@@ -143,5 +143,112 @@ public sealed class PlaybackCoordinatorTests
         Assert.Equal(PlaybackState.Playing, coordinator.State);
     }
 
+    [Fact]
+    public void Stop_WhenPlaying_StopsPlayback()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(["track-1"]);
+        var audioOutput = new FakeAudioOutput();
+        var coordinator = new PlaybackCoordinator(navigator, audioOutput);
 
+        coordinator.Play();
+
+        // Act
+        coordinator.Stop();
+
+        // Assert
+        Assert.Equal(PlaybackState.Stopped, coordinator.State);
+        Assert.Equal(1, audioOutput.StopCallCount);
+    }
+
+
+    [Fact]
+    public void Stop_WhenPaused_StopsPlayback()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(["track-1"]);
+        var audioOutput = new FakeAudioOutput();
+        var coordinator = new PlaybackCoordinator(navigator, audioOutput);
+
+        coordinator.Play();
+        coordinator.Pause();
+
+        // Act
+        coordinator.Stop();
+
+        // Assert
+        Assert.Equal(PlaybackState.Stopped, coordinator.State);
+        Assert.Equal(1, audioOutput.StopCallCount);
+    }
+
+
+    [Fact]
+    public void Stop_WhenAlreadyStopped_DoesNotSendStopCommand()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(["track-1"]);
+        var audioOutput = new FakeAudioOutput();
+        var coordinator = new PlaybackCoordinator(navigator, audioOutput);
+
+        // Act
+        coordinator.Stop();
+
+        // Assert
+        Assert.Equal(PlaybackState.Stopped, coordinator.State);
+        Assert.Equal(0, audioOutput.StopCallCount);
+    }
+
+
+    [Fact]
+    public void Play_AfterNavigatingAwayAndBackWhilePaused_RestartsTrack()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-1", "track-2"]);
+
+        var audioOutput = new FakeAudioOutput();
+        var coordinator = new PlaybackCoordinator(
+            navigator,
+            audioOutput);
+
+        coordinator.Play();
+        coordinator.Pause();
+        coordinator.NextTrack();
+
+        // Return to the original track.
+        coordinator.PreviousTrack();
+
+        // Act
+        coordinator.Play();
+
+        // Assert
+        Assert.Equal("track-1", navigator.SelectedTrackId);
+        Assert.Equal(2, audioOutput.PlayCallCount);
+        Assert.Equal(0, audioOutput.ResumeCallCount);
+        Assert.Equal(PlaybackState.Playing, coordinator.State);
+    }
+
+    [Fact]
+    public void PreviousTrack_WhenPlaying_PlaysPreviousTrack()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-1", "track-2", "track-3"]);
+
+        var audioOutput = new FakeAudioOutput();
+        var coordinator = new PlaybackCoordinator(
+            navigator,
+            audioOutput);
+
+        coordinator.Play();
+
+        // Act
+        coordinator.PreviousTrack();
+
+        // Assert
+        Assert.Equal("track-3", navigator.SelectedTrackId);
+        Assert.Equal("track-3", audioOutput.LastPlayedTrackId);
+        Assert.Equal(2, audioOutput.PlayCallCount);
+        Assert.Equal(PlaybackState.Playing, coordinator.State);
+    }
 }

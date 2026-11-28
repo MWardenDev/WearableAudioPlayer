@@ -1,4 +1,6 @@
 using System.Diagnostics.Tracing;
+using System.IO.Compression;
+using System.Reflection.Metadata.Ecma335;
 using WearableAudio.Core.Audio;
 using WearableAudio.Core.Navigation;
 
@@ -11,6 +13,7 @@ public sealed class PlaybackCoordinator
     private readonly IAudioOutput _audioOutput;
     public PlaybackState State => _controller.State;
     private string? _lastOutputTrackId;
+    private bool _canResume;
 
     public PlaybackCoordinator(
         TrackNavigator navigator,
@@ -26,6 +29,7 @@ public sealed class PlaybackCoordinator
     }
 
 
+
     public void Play()
     {
         if (_navigator.SelectedTrackId is not { } trackId)
@@ -38,6 +42,7 @@ public sealed class PlaybackCoordinator
         _controller.Play();
 
         if (previousState == PlaybackState.Paused &&
+            _canResume &&
             _lastOutputTrackId == trackId)
         {
             _audioOutput.Resume();
@@ -47,12 +52,18 @@ public sealed class PlaybackCoordinator
             _audioOutput.Play(trackId);
             _lastOutputTrackId = trackId;
         }
-    }
 
+        _canResume = false;
+    }
 
     public void NextTrack()
     {
         var result = _navigator.Next();
+
+        if (result == NavigationResult.Changed)
+        {
+            _canResume = false;
+        }
 
         if (result == NavigationResult.Changed &&
             _controller.State == PlaybackState.Playing &&
@@ -72,5 +83,33 @@ public sealed class PlaybackCoordinator
 
         _controller.Pause();
         _audioOutput.Pause();
+
+        _canResume = true;
+    }
+
+    public void Stop()
+    {
+        if (_controller.State == PlaybackState.Stopped) { return; }
+
+        _canResume = false;
+
+        _controller.Stop();
+        _audioOutput.Stop();
+    }
+
+    public void PreviousTrack()
+    {
+        var result = _navigator.Previous(); if (result == NavigationResult.Changed)
+        {
+            _canResume = false;
+        }
+
+        if (result == NavigationResult.Changed &&
+            _controller.State == PlaybackState.Playing &&
+            _navigator.SelectedTrackId is { } trackId)
+        {
+            _audioOutput.Play(trackId);
+            _lastOutputTrackId = trackId;
+        }
     }
 }
