@@ -20,6 +20,10 @@ public sealed class TrackNavigator
             ? _navigationOrder[_currentIndex]
             : null;
 
+    public bool IsAtEndOfPlaylist =>
+        _navigationOrder.Count > 0 &&
+        _currentIndex == _navigationOrder.Count - 1;
+
     public int PlayedTrackCount => _playedTrackIds.Count;
 
     public bool IsCycleComplete =>

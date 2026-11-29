@@ -1,6 +1,3 @@
-using System.Diagnostics.Tracing;
-using System.IO.Compression;
-using System.Reflection.Metadata.Ecma335;
 using WearableAudio.Core.Audio;
 using WearableAudio.Core.Navigation;
 
@@ -12,18 +9,26 @@ public sealed class PlaybackCoordinator
     private readonly PlaybackController _controller;
     private readonly IAudioOutput _audioOutput;
     public PlaybackState State => _controller.State;
+    public string? SelectedTrackId =>
+        _navigator.SelectedTrackId;
     private string? _lastOutputTrackId;
     private bool _canResume;
 
     public PlaybackCoordinator(
-        TrackNavigator navigator,
-        IAudioOutput audioOutput)
+        IEnumerable<string> trackIds,
+        IAudioOutput audioOutput,
+        ShuffleMode shuffleMode = ShuffleMode.Off,
+        Random? random = null)
     {
-        _navigator = navigator
-            ?? throw new ArgumentNullException(nameof(navigator));
+        ArgumentNullException.ThrowIfNull(trackIds);
 
         _audioOutput = audioOutput
             ?? throw new ArgumentNullException(nameof(audioOutput));
+
+        _navigator = new TrackNavigator(
+            trackIds,
+            shuffleMode,
+            random);
 
         _controller = new PlaybackController(_navigator);
     }
@@ -99,7 +104,8 @@ public sealed class PlaybackCoordinator
 
     public void PreviousTrack()
     {
-        var result = _navigator.Previous(); if (result == NavigationResult.Changed)
+        var result = _navigator.Previous();
+        if (result == NavigationResult.Changed)
         {
             _canResume = false;
         }

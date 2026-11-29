@@ -448,4 +448,67 @@ public class TrackNavigatorTests
         Assert.Equal(NavigationResult.Changed, result);
         Assert.Equal("track-002", navigator.SelectedTrackId);
     }
+
+    [Fact]
+    public void IsAtEndOfPlaylist_WhenEmpty_ReturnsFalse()
+    {
+        // Arrange
+        var navigator = new TrackNavigator([]);
+
+        // Assert
+        Assert.False(navigator.IsAtEndOfPlaylist);
+    }
+
+    [Fact]
+    public void IsAtEndOfPlaylist_WhenSingleTrack_ReturnsTrue()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(["track-1"]);
+
+        // Assert
+        Assert.True(navigator.IsAtEndOfPlaylist);
+    }
+
+    [Fact]
+    public void IsAtEndOfPlaylist_WhenAtBeginning_ReturnsFalse()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-1", "track-2"]);
+
+        // Assert
+        Assert.False(navigator.IsAtEndOfPlaylist);
+    }
+
+    [Fact]
+    public void IsAtEndOfPlaylist_WhenAtLastTrack_ReturnsTrue()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-1", "track-2", "track-3"]);
+
+        // Act
+        navigator.Next();
+        navigator.Next();
+
+        // Assert
+        Assert.True(navigator.IsAtEndOfPlaylist);
+    }
+
+    [Fact]
+    public void IsAtEndOfPlaylist_AfterWrapping_ReturnsFalse()
+    {
+        // Arrange
+        var navigator = new TrackNavigator(
+            ["track-1", "track-2"]);
+
+        navigator.Next();
+
+        // Act
+        navigator.Next();
+
+        // Assert
+        Assert.False(navigator.IsAtEndOfPlaylist);
+        Assert.Equal("track-1", navigator.SelectedTrackId);
+    }
 }
