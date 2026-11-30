@@ -13,6 +13,7 @@ public sealed class PlaybackCoordinator
         _navigator.SelectedTrackId;
     private string? _lastOutputTrackId;
     private bool _canResume;
+    private Guid? _activePlaybackId;
 
     public PlaybackCoordinator(
         IEnumerable<string> trackIds,
@@ -31,9 +32,9 @@ public sealed class PlaybackCoordinator
             random);
 
         _controller = new PlaybackController(_navigator);
+
+        _audioOutput.TrackCompleted += OnTrackCompleted;
     }
-
-
 
     public void Play()
     {
@@ -54,8 +55,7 @@ public sealed class PlaybackCoordinator
         }
         else if (previousState != PlaybackState.Playing)
         {
-            _audioOutput.Play(trackId);
-            _lastOutputTrackId = trackId;
+            StartPlayback(trackId);
         }
 
         _canResume = false;
@@ -68,14 +68,14 @@ public sealed class PlaybackCoordinator
         if (result == NavigationResult.Changed)
         {
             _canResume = false;
+            _activePlaybackId = null;
         }
 
         if (result == NavigationResult.Changed &&
             _controller.State == PlaybackState.Playing &&
             _navigator.SelectedTrackId is { } trackId)
         {
-            _audioOutput.Play(trackId);
-            _lastOutputTrackId = trackId;
+            StartPlayback(trackId);
         }
     }
 
@@ -97,6 +97,7 @@ public sealed class PlaybackCoordinator
         if (_controller.State == PlaybackState.Stopped) { return; }
 
         _canResume = false;
+        _activePlaybackId = null;
 
         _controller.Stop();
         _audioOutput.Stop();
@@ -105,17 +106,48 @@ public sealed class PlaybackCoordinator
     public void PreviousTrack()
     {
         var result = _navigator.Previous();
+
         if (result == NavigationResult.Changed)
         {
             _canResume = false;
+            _activePlaybackId = null;
         }
 
         if (result == NavigationResult.Changed &&
             _controller.State == PlaybackState.Playing &&
             _navigator.SelectedTrackId is { } trackId)
         {
-            _audioOutput.Play(trackId);
-            _lastOutputTrackId = trackId;
+            StartPlayback(trackId);
         }
+    }
+
+    public void StartPlayback(string trackId)
+    {
+        var playbackId = Guid.NewGuid();
+
+        _activePlaybackId = playbackId;
+        _lastOutputTrackId = trackId;
+
+        _audioOutput.Play(trackId, playbackId);
+    }
+
+    private void OnTrackCompleted(Guid playbackId)
+    {
+        if (_controller.State == PlaybackState.Stopped) { return; }
+
+        if (_activePlaybackId != playbackId) { return; }
+
+        _activePlaybackId = null;
+        _canResume = false;
+
+        _navigator.Next();
+
+        if (_navigator.SelectedTrackId is not { } trackId)
+        {
+            _controller.Stop();
+            return;
+        }
+
+        if (_controller.State == PlaybackState.Playing) { StartPlayback(trackId); }
     }
 }

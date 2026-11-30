@@ -15,10 +15,20 @@ internal sealed class FakeAudioOutput : IAudioOutput
 
     public int StopCallCount { get; private set; }
 
-    public void Play(string trackId)
+    public event Action<Guid>? TrackCompleted;
+
+    public Guid? LastPlaybackId { get; private set; }
+
+    public void Play(string trackId, Guid playbackId)
     {
         LastPlayedTrackId = trackId;
+        LastPlaybackId = playbackId;
         PlayCallCount++;
+    }
+
+    public void CompleteTrack(Guid playbackId)
+    {
+        TrackCompleted?.Invoke(playbackId);
     }
 
     public void Pause()
