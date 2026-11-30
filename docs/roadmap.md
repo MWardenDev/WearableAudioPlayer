@@ -21,10 +21,29 @@
 - [x] Pause and resume behavior
 - [x] Initial playlist shuffling
 - [x] End-of-playlist detection
-- [ ] Natural track completion
-- [ ] Automatic track advancement
-- [ ] Repeat behavior
+- [x] Playback session identification
+- [x] Natural track completion
+- [x] Automatic track advancement
+- [x] Outdated completion notification rejection
+- [x] Sequential duplicate completion notification rejection
+- [x] Playlist boundary handling
+- [x] Paused completion handling
 - [ ] Played-track accounting
+- [ ] Repeat behavior
+- [ ] Smart shuffle with reshuffling between playback cycles
+- [ ] Linear and shuffled playback validation
+
+Natural completion currently uses continuous playlist playback.
+Configurable repeat policies remain pending.
+
+### Playback Reliability
+
+- [ ] Concurrent command and notification handling
+- [ ] Synchronous and reentrant audio output callback handling
+- [ ] Audio output failure handling
+- [ ] Event subscription lifecycle management
+
+Playback reliability must be verified before hardware integration.
 
 ### Device Behavior
 
@@ -66,7 +85,6 @@
 
 - SD card configuration file
 - Configurable played-track policies
-- Smart shuffle with reshuffling between playback cycles
 - Interchangeable speaker cradle
 - Additional modular accessories
 
