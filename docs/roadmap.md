@@ -1,14 +1,8 @@
 # Wearable Audio Player Roadmap
 
+The [Version 1.0 Scope](version-1.0-scope.md) defines committed deliverables and exit criteria. The [Future Enhancements](future-enhancements.md) backlog preserves uncommitted ideas.
+
 ## Phase 1 - Desktop Foundations
-
-### Storage and Library Management
-
-- [x] Card inspection
-- [ ] Audio file discovery
-- [ ] SD card preparation
-- [ ] Library indexing
-- [ ] File synchronization
 
 ### Playback Engine
 
@@ -28,13 +22,9 @@
 - [x] Sequential duplicate completion notification rejection
 - [x] Playlist boundary handling
 - [x] Paused completion handling
-- [ ] Played-track accounting
-- [ ] Repeat behavior
-- [ ] Smart shuffle with reshuffling between playback cycles
+- [ ] Repeat configuration and behavior (Off, Playlist, Track)
+- [ ] EveryCycle shuffle on natural repeated playlist completion
 - [ ] Linear and shuffled playback validation
-
-Natural completion currently uses continuous playlist playback.
-Configurable repeat policies remain pending.
 
 ### Playback Reliability
 
@@ -43,8 +33,6 @@ Configurable repeat policies remain pending.
 - [ ] Audio output failure handling
 - [ ] Event subscription lifecycle management
 
-Playback reliability must be verified before hardware integration.
-
 ### Device Behavior
 
 - [ ] Physical control abstraction
@@ -52,8 +40,23 @@ Playback reliability must be verified before hardware integration.
 - [ ] Control locking
 - [ ] Display state management
 - [ ] Display sleep and wake behavior
+- [ ] Volume control behavior
 
-## Phase 2 - Hardware Prototype
+### Storage and Library Management (CLI)
+
+- [x] Card inspection
+- [ ] Audio file discovery and format validation
+- [ ] SD card preparation
+- [ ] Library indexing (single logical playlist)
+- [ ] File synchronization
+
+### Software Acceptance
+
+- [ ] Verify scope exit criteria
+- [ ] Document hardware integration contracts and known limitations
+- [ ] Commit, push and tag software baseline
+
+## Phase 2 - Breadboard Hardware Prototype
 
 - [ ] ESP32 bring-up and integration
 - [ ] SD card access
@@ -61,39 +64,33 @@ Playback reliability must be verified before hardware integration.
 - [ ] Physical controls
 - [ ] Display integration
 - [ ] Wired audio
+- [ ] Bluetooth audio, pairing and reconnection
+- [ ] Wired and wireless output selection
+- [ ] Battery system, charging and hardware power switch
 - [ ] Desktop-to-hardware behavior validation
 
-## Phase 3 - Connectivity
+## Phase 3 - Prototype Evaluation and Decision
 
-- [ ] Bluetooth audio
-- [ ] Pairing behavior
-- [ ] Reconnection behavior
-- [ ] Wired and wireless output selection
+- [ ] Evaluate responsiveness, audio, power consumption and usability
+- [ ] Assess reliability and hardware feasibility
+- [ ] Decide whether to address deficiencies, add selected features or proceed to enclosure
 
-## Phase 4 - Wearable Device
+## Phase 4 - Wearable Device (subject to evaluation)
 
-- [ ] Battery system
-- [ ] Enclosure
-- [ ] Arm-band mounting
+- [ ] Enclosure and arm-band mounting
 - [ ] Power optimization
 - [ ] Removable playback module
-- [ ] Replaceable control module
-- [ ] Replaceable display module
-- [ ] Modular component connections
-
-## Future Enhancements
-
-- SD card configuration file
-- Configurable played-track policies
-- Interchangeable speaker cradle
-- Additional modular accessories
+- [ ] Evaluate replaceable controls, display and modular connections
 
 ## Development Principles
 
 - Failure-first development
+- Define completion before implementation
 - Hardware-independent core behavior
 - Automated regression testing
 - Clear separation of responsibilities
 - Predictable default behavior
 - Incremental implementation
+- Design for future extension without premature implementation
+- Preserve future ideas without expanding current scope
 - Repairable, replaceable and upgradeable components
