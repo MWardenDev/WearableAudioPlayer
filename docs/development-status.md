@@ -3,12 +3,12 @@
 ## Current Baseline
 
 - Last verified build/test date: 2026-12-12
-- Automated tests: 92 passing
+- Automated tests: 114 passing
 - Failed tests: 0
 - Skipped tests: 0
 - Build: Successful
-- Branch: feature/track-navigation
-- Source code: Committed and pushed at last check
+- Branch: feature/media-preparation
+- Source code: Local implementation verified; pending commit and push
 - Current milestone: Version 1.0 software foundation
 
 ## Previously Completed Work
@@ -21,7 +21,7 @@
 - Redundant playback protection
 - End-of-playlist detection
 
-## Last Completed Implementation Work
+## Previous Playback Implementation Work
 
 - Unique playback session identification
 - Playback session preservation during pause and resume
@@ -83,11 +83,42 @@ No source code changes have been made as part of this design revision.
 
 Related decision: [ADR 0012 — Playlist Import and Media Preparation](decisions/0012-playlist-import-and-media-preparation.md).
 
+## Last Completed Implementation Work
+
+### M3U/M3U8 text parser — 2026-12-12
+
+Implemented the initial playlist text parsing component in `WearableAudio.Core.Media.Import`.
+
+Verified behavior:
+
+- Null input rejection.
+- Empty and whitespace-only content handling.
+- Track reference extraction and order preservation.
+- Blank line, comment and extended metadata directive handling.
+- Absolute and relative path preservation.
+- Windows, Unix and legacy carriage-return line ending support.
+- Duplicate reference preservation for subsequent validation.
+- Unicode character preservation.
+- Leading byte order mark handling.
+- Surrounding track reference whitespace preservation.
+- Indented comment recognition.
+- Embedded hash character preservation.
+
+The parser operates on decoded text without filesystem dependencies. References beginning with a hash character, including those preceded by whitespace, are interpreted as comments.
+
+Playlist file reading, encoding handling, path resolution and source validation remain outstanding.
+
+All 19 parser acceptance criteria are verified through 22 automated test cases. The complete project test suite contains 114 passing tests with no failures or skipped tests.
+
+No external dependencies were introduced.
+
+Related decision: [ADR 0012 — Playlist Import and Media Preparation](decisions/0012-playlist-import-and-media-preparation.md).
+
 ## Next Development Steps
 
 ### Media preparation
 
-1. Implement M3U and M3U8 playlist import and associated unit tests.
+1. Implement M3U and M3U8 playlist file reading and encoding handling.
 2. Implement source reference resolution and validation, including duplicate detection.
 3. Define and document the detailed native media contract.
 4. Implement track identifier assignment and calculated audio file locations.

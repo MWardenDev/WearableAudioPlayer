@@ -46,7 +46,8 @@ The [Version 1.0 Scope](version-1.0-scope.md) defines committed deliverables and
 ### Storage and Media Preparation (CLI)
 
 - [x] Define media preparation architecture and responsibilities (ADR 0012)
-- [ ] M3U and M3U8 playlist import
+- [x] M3U and M3U8 playlist text parsing
+- [ ] Playlist file reading and encoding handling
 - [ ] Absolute and relative source path resolution
 - [ ] Source file and format validation
 - [ ] Duplicate source reference detection and rejection
