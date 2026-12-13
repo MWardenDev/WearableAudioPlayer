@@ -24,6 +24,7 @@ The [Version 1.0 Scope](version-1.0-scope.md) defines committed deliverables and
 - [x] Paused completion handling
 - [ ] Repeat configuration and behavior (Off, Playlist, Track)
 - [ ] EveryCycle shuffle on natural repeated playlist completion
+- [ ] Remove obsolete played-track accounting and reshuffle eligibility behavior
 - [ ] Linear and shuffled playback validation
 
 ### Playback Reliability
@@ -42,17 +43,33 @@ The [Version 1.0 Scope](version-1.0-scope.md) defines committed deliverables and
 - [ ] Display sleep and wake behavior
 - [ ] Volume control behavior
 
-### Storage and Library Management (CLI)
+### Storage and Media Preparation (CLI)
 
-- [x] Card inspection
-- [ ] Audio file discovery and format validation
-- [ ] SD card preparation
-- [ ] Library indexing (single logical playlist)
-- [ ] File synchronization
+- [x] Define media preparation architecture and responsibilities (ADR 0012)
+- [ ] M3U and M3U8 playlist import
+- [ ] Absolute and relative source path resolution
+- [ ] Source file and format validation
+- [ ] Duplicate source reference detection and rejection
+- [ ] Define and document the native media contract
+- [ ] Sequential track identifier assignment
+- [ ] Calculated audio file and directory locations
+- [ ] Native binary playlist generation and validation
+- [ ] Media preparation planning without destination modification
+- [ ] Storage capacity and destination conflict validation
+- [ ] Safe media preparation execution
+- [ ] Copied audio file verification
+- [ ] Completed playlist publication
+- [ ] Prepared SD card inspection and validation
+- [ ] CLI command integration
+- [ ] End-to-end media preparation and failure scenario validation
+
+See [ADR 0012 — Playlist Import and Media Preparation](decisions/0012-playlist-import-and-media-preparation.md).
 
 ### Software Acceptance
 
 - [ ] Verify scope exit criteria
+- [ ] Verify prepared media integration with the playback engine
+- [ ] Verify incomplete media preparation is not published as valid
 - [ ] Document hardware integration contracts and known limitations
 - [ ] Commit, push and tag software baseline
 
@@ -68,6 +85,10 @@ The [Version 1.0 Scope](version-1.0-scope.md) defines committed deliverables and
 - [ ] Wired and wireless output selection
 - [ ] Battery system, charging and hardware power switch
 - [ ] Desktop-to-hardware behavior validation
+- [ ] Direct MP3 metadata extraction evaluation
+- [ ] Directory grouping and file lookup performance evaluation
+- [ ] Large playlist memory consumption and responsiveness evaluation
+- [ ] SD card filesystem access performance evaluation
 
 ## Phase 3 - Prototype Evaluation and Decision
 

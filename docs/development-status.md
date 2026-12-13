@@ -2,7 +2,7 @@
 
 ## Current Baseline
 
-- Last verified build/test date: 2026-11-29
+- Last verified build/test date: 2026-12-12
 - Automated tests: 92 passing
 - Failed tests: 0
 - Skipped tests: 0
@@ -49,15 +49,70 @@ Version 1.0 scope defined following the December 5-6 design discussion. No sourc
 
 Related decision: [ADR 0011](decisions/0011-version-1.0-scope-and-development-boundaries.md).
 
+## Media Preparation Design
+
+The December 12, 2026 design discussion refined the existing Version 1.0 desktop media preparation requirements.
+
+### Decisions established
+
+- Desktop music files and source playlists remain the source of truth.
+- The SD card is a reproducible, player-managed deployment medium.
+- Existing third-party applications will provide playlist creation and music organization.
+- M3U and M3U8 are the initial supported playlist import formats.
+- Duplicate source track references will be rejected.
+- Track identifiers will be sequential unsigned 32-bit integers scoped to a prepared media set.
+- Audio file locations will be calculated from track identifiers using a grouped directory structure.
+- The native playlist will use a versioned, fixed-width binary format.
+- Media preparation will separate planning and validation from execution.
+- The completed playlist will be published only after successful audio file preparation and verification.
+
+### Deferred hardware validation
+
+- Direct MP3 metadata extraction.
+- Directory grouping and file lookup performance.
+- Large playlist memory consumption and responsiveness.
+- SD card filesystem access performance.
+
+### Phase Zero outcome
+
+Proceed with software implementation.
+
+The remaining hardware-specific uncertainties do not prevent meaningful software development and will be evaluated during breadboard integration.
+
+No source code changes have been made as part of this design revision.
+
+Related decision: [ADR 0012 — Playlist Import and Media Preparation](decisions/0012-playlist-import-and-media-preparation.md).
+
 ## Next Development Steps
+
+### Media preparation
+
+1. Implement M3U and M3U8 playlist import and associated unit tests.
+2. Implement source reference resolution and validation, including duplicate detection.
+3. Define and document the detailed native media contract.
+4. Implement track identifier assignment and calculated audio file locations.
+5. Implement native binary playlist generation and validation.
+6. Implement media preparation planning, including storage capacity and destination conflict validation.
+7. Implement media preparation execution, file verification and playlist publication.
+8. Implement CLI commands for media preparation and inspection.
+9. Verify the complete media preparation workflow, including failure scenarios.
+
+### Playback engine
 
 1. Review current repeat and shuffle abstractions; define repeat configuration and acceptance tests.
 2. Implement repeat policies for natural completion.
 3. Implement EveryCycle shuffle at natural repeated playlist completion only.
-4. Validate linear and randomized playback, including manual navigation and playlist boundaries.
-5. Address known playback reliability limitations.
-6. Complete hardware-independent device behavior and CLI media management.
-7. Verify software exit criteria, document contracts and tag baseline before breadboard integration.
+4. Remove obsolete played-track accounting and reshuffle eligibility behavior from the Version 1.0 implementation.
+5. Validate linear and randomized playback, including manual navigation and playlist boundaries.
+6. Address known playback reliability limitations.
+
+### Software milestone completion
+
+1. Complete hardware-independent device behavior.
+2. Verify integration between prepared media and the playback engine.
+3. Verify all software exit criteria.
+4. Document hardware integration contracts and known limitations.
+5. Commit, push and tag the software baseline before breadboard integration.
 
 ## Known Technical Limitations
 
