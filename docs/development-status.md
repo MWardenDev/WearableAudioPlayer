@@ -2,8 +2,8 @@
 
 ## Current Baseline
 
-- Last verified build/test date: 2026-12-12
-- Automated tests: 114 passing
+- Last verified build/test date: 2026-12-13
+- Automated tests: 137 passing
 - Failed tests: 0
 - Skipped tests: 0
 - Build: Successful
@@ -106,7 +106,7 @@ Verified behavior:
 
 The parser operates on decoded text without filesystem dependencies. References beginning with a hash character, including those preceded by whitespace, are interpreted as comments.
 
-Playlist file reading, encoding handling, path resolution and source validation remain outstanding.
+At the completion of this implementation, playlist file reading, encoding handling, path resolution and source validation remained outstanding.
 
 All 19 parser acceptance criteria are verified through 22 automated test cases. The complete project test suite contains 114 passing tests with no failures or skipped tests.
 
@@ -114,12 +114,64 @@ No external dependencies were introduced.
 
 Related decision: [ADR 0012 — Playlist Import and Media Preparation](decisions/0012-playlist-import-and-media-preparation.md).
 
+### M3U/M3U8 playlist file reader - 2026-12-13
+
+Implemented playlist file reading and character encoding handling in
+`WearableAudio.Core.Media.Import.M3uPlaylistFileReader`.
+
+The file reader delegates decoded playlist content to the existing
+`M3uPlaylistParser`, preserving the separation between filesystem
+access, character decoding and playlist text parsing.
+
+Verified behavior:
+
+- M3U and M3U8 file reading.
+- Case-insensitive supported file extension recognition.
+- Strict UTF-8 decoding.
+- UTF-8 byte order mark handling.
+- International character preservation.
+- Windows-1252 fallback for M3U files containing invalid UTF-8.
+- Invalid UTF-8 rejection for M3U8 files.
+- Empty and comment-only playlist handling.
+- Track reference order and duplicate preservation.
+- Null, empty and whitespace-only path rejection.
+- Unsupported file extension rejection.
+- Missing file and directory failure handling.
+
+Implementation decisions:
+
+- Standard .NET exceptions communicate argument, decoding and
+  filesystem failures.
+- Filesystem exceptions propagate without unnecessary interception.
+- Legacy encoding handling is isolated for future extension.
+- No application-wide encoding provider registration is required.
+- No changes to the existing playlist text parser were required.
+- Duplicate references are preserved for rejection during subsequent
+  source validation.
+
+Current limitations:
+
+- Windows-1252 is the only supported legacy encoding fallback.
+- Automatic legacy encoding detection is not implemented.
+- Playlist files are read entirely into memory.
+- File reading is synchronous.
+- Filesystem permission and general I/O failure propagation are not
+  directly covered by automated tests.
+
+Added 23 automated test cases. The complete project test suite
+contains 137 passing tests with no failures or skipped tests.
+
+No external dependencies were introduced.
+
+Related decision: [ADR 0012 - Playlist Import and Media Preparation](decisions/0012-playlist-import-and-media-preparation.md).
+
 ## Next Development Steps
 
 ### Media preparation
 
-1. Implement M3U and M3U8 playlist file reading and encoding handling.
-2. Implement source reference resolution and validation, including duplicate detection.
+1. Implement absolute and relative source reference resolution.
+2. Implement source file and format validation, including duplicate
+   source reference detection and rejection.
 3. Define and document the detailed native media contract.
 4. Implement track identifier assignment and calculated audio file locations.
 5. Implement native binary playlist generation and validation.
